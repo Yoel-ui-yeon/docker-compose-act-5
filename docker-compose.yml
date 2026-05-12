@@ -1,0 +1,46 @@
+services:
+  platform_docker-app:
+    container_name: yaninna-app
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html        
+      - /var/www/html/var     
+      - /var/www/html/vendor  
+    environment:
+      DATABASE_URL: "mysql://user:password@platform_docker-db:3306/my_database?serverVersion=8.0"
+      DB_HOST: platform_docker-db
+      DB_USER: { MYSQL_USER }
+      DB_PASS: { MYSQL_PASSWORD }
+      DB_NAME: { MYSQL_DATABASE }
+    depends_on:
+      - platform_docker-db
+
+  platform_docker-db:
+    image: mysql:8.0
+    container_name: yaninna-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: { MYSQL_ROOT_PASSWORD }
+      MYSQL_DATABASE: { MYSQL_DATABASE }
+      MYSQL_USER: { MYSQL_USER }
+      MYSQL_PASSWORD: {MYSQL_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  platform_docker-phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: yaninna-phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: platform_docker-db
+      PMA_ARBITRARY: 1
+      PMA_ABSOLUTE_URI: http://localhost:8081/
+      MYSQL_ROOT_PASSWORD: root_password
+    depends_on:
+      - platform_docker-db
+
+volumes:
+  db_data:
